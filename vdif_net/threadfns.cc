@@ -236,6 +236,10 @@ fakerargs::init_vdif_frame() {
       frame32[i * (framesize / 4) + 1] = (ref_epoch << 24) | i;
       frame32[i * (framesize / 4) + 2] = (log2nchans << 24) | (framesize / 8);
       frame32[i * (framesize / 4) + 3] = (((rteptr->get_bits_per_sample()-1) & 0x1f) << 26);
+      frame32[i * (framesize / 4) + 4] = DROPPED_STREAM;
+      frame32[i * (framesize / 4) + 5] = 0;
+      frame32[i * (framesize / 4) + 6] = 0;
+      frame32[i * (framesize / 4) + 7] = 0;
     }
 }
 

@@ -23,6 +23,12 @@ VDIFQueueReader::VDIFQueueReader(unsigned frame_size, unsigned bits_per_sample, 
     rte->port = network_port;
     rte->nblock = 8;
     
+    /*std::cout << "frame_size " << rte->get_framesize() << std::endl;
+    std::cout << "bits_per_sample " << rte->get_bits_per_sample() << std::endl;
+    std::cout << "nchannel " << rte->get_nchannel() << std::endl;
+    std::cout << "port " << rte->port << std::endl;
+    exit(1);*/
+
     // Set up and run reading chain
     net2mem_fn(*rte);
 }
@@ -90,3 +96,10 @@ void VDIFQueueReader::read_block() {
     }
 
 }
+
+const char *VDIFQueueReader::invalid_code_str(unsigned code) {
+    if ( code == DROPPED_FRAME ) return "Dropped frame";
+    else if ( code == DROPPED_STREAM ) return "Stream unavailable";
+    else return "UNKNOWN";
+}
+

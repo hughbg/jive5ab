@@ -10,6 +10,9 @@
 
 #include <cassert>
 
+// VDIF header user data codes
+#define DROPPED_FRAME 56
+#define DROPPED_STREAM 89
 typedef std::set<pthread_t> threadset_type;
 
 class runtime {

@@ -591,6 +591,9 @@ struct vdif_header {
     // Word 3
     uint16_t      station_id:16, thread_id:10;
     uint8_t       bits_per_sample:5, complex:1;
+    // Word 4
+    uint32_t      user_data1:24;
+    uint8_t       edv:8;
 
     vdif_header() {
         ::memset((void*)this, 0x0, sizeof(vdif_header));
@@ -640,6 +643,7 @@ void udpsreader_th_nonzeroeing(inq_type<block>* inq, outq_type<block>* outq, syn
             ::memset(fpblock, 0x0, sizeof(vdif_header));
             vdifh->invalid         = 1;
             vdifh->data_frame_len8 = (wr_size / 8);
+            vdifh->user_data1 = DROPPED_FRAME;
 
             DEBUG(-1, "udpsreader_th_nonzeroeing: detected VTP, 'invalid' marked VDIF frame replaces missing data" << std::endl);
         }
