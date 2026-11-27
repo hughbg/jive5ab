@@ -97,9 +97,13 @@ void VDIFQueueReader::read_block() {
 
 }
 
-const char *VDIFQueueReader::invalid_code_str(unsigned code) {
-    if ( code == DROPPED_FRAME ) return "Dropped frame";
-    else if ( code == DROPPED_STREAM ) return "Stream unavailable";
+bool VDIFQueueReader::is_dropped_frame(unsigned *frame) { 
+    return frame[4] == DROPPED_FRAME; 
+}
+
+const char *VDIFQueueReader::invalid_code_str(unsigned* frame) {
+    if ( frame[4] == DROPPED_FRAME ) return "Dropped frame";
+    else if ( frame[4] == DROPPED_STREAM ) return "Stream unavailable";
     else return "UNKNOWN";
 }
 

@@ -38,5 +38,6 @@ public:
     unsigned get_block_length() const { return block_length; }
     unsigned char *get_frame_ptr() const { return frame_ptr; }
     unsigned char *get_block_ptr() const { return block_data; }
-    const char *invalid_code_str(unsigned code);
+    bool is_dropped_frame(unsigned *frame);
+    const char *invalid_code_str(unsigned *frame);
 };
