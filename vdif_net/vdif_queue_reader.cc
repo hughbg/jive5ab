@@ -97,13 +97,15 @@ void VDIFQueueReader::read_block() {
 
 }
 
-bool VDIFQueueReader::is_dropped_frame(unsigned *frame) { 
-    return frame[4] == DROPPED_FRAME; 
-}
+bool VDIFQueueReader::is_dropped_frame(unsigned *frame) const { return frame[4] == DROPPED_FRAME; }
+bool VDIFQueueReader::is_dropped_stream(unsigned *frame) const { return frame[4] == DROPPED_STREAM; }
+bool VDIFQueueReader::is_stream_restart_frame(unsigned *frame) const { return frame[4] == STREAM_RESTART; }
 
-const char *VDIFQueueReader::invalid_code_str(unsigned* frame) {
+
+const char *VDIFQueueReader::reason_invalid_str(unsigned *frame) const {
     if ( frame[4] == DROPPED_FRAME ) return "Dropped frame";
     else if ( frame[4] == DROPPED_STREAM ) return "Stream unavailable";
+    else if ( frame[4] == STREAM_RESTART ) return "Stream restart triggered";
     else return "UNKNOWN";
 }
 

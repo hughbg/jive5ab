@@ -393,6 +393,7 @@ seqnr = (uint64_t)(*((uint32_t*)(((unsigned char*)iov[0].iov_base)+4)));
         //        location!=0 => seqnr < firstseqnr)
         shiftcount = 0;
         while( location==0 ) {
+            
             seqoff   = seqnr - firstseqnr;
             blockidx = seqoff/n_dg_p_block;
 
@@ -426,10 +427,22 @@ seqnr = (uint64_t)(*((uint32_t*)(((unsigned char*)iov[0].iov_base)+4)));
             workbuf[(readahead-1)] = block();
 
             // Update loopvariables
+            //std::cout << firstseqnr << " ";
             firstseqnr += n_dg_p_block;
+            //std::cout << blockidx << " " << firstseqnr << " " << shiftcount << " " << readahead << std::endl;
             if( ++shiftcount==readahead ) {
                 DEBUG(0, "udpsreader_bh: detected jump > readahead, " << (seqnr - firstseqnr) << " datagrams" << std::endl);
                 firstseqnr = seqnr;
+                
+                // Gonna push a block of invalid frames as a separator between streams. The code above shows how to get a new block
+                // and push it.
+                block separator_block = rteptr->pool->get();
+                // set all flags to 2!!! - no pkts in buffer yet
+                ::memset((unsigned char*)separator_block.iov_base + blocksize, 0x2, n_dg_p_block);
+                if( outq->push(separator_block)==false )
+                    break;
+
+                // The top half that sets invalid frames now handles this.
             }
         }
 
@@ -443,6 +456,7 @@ seqnr = (uint64_t)(*((uint32_t*)(((unsigned char*)iov[0].iov_base)+4)));
         // Read the pakkit into our mem'ry space before we do anything else
         msg.msg_iovlen  = nwaitall;
         iov[1].iov_base = location;
+         //std::cout << "W " << waitallread  << " B " << blocksize << std::endl;
         if( (r=::recvmsg(rteptr->fd, &msg, MSG_WAITALL))!=(ssize_t)waitallread ) {
             lastsyserror_type  lse;
             std::ostringstream oss;
@@ -658,6 +672,15 @@ void udpsreader_th_nonzeroeing(inq_type<block>* inq, outq_type<block>* outq, syn
         for(unsigned int i=0; i<n_dg_p_block; i++, dataptr+=wr_size)
             if( flagptr[i]==0 )
                 ::memcpy(dataptr, fpblock, wr_size);
+            else if( flagptr[i]==2 ) {
+                // This is a stream separator block. Indicate STREAM_RESTART in the first block
+                // and leave the rest as DROPPED_FRAMES.
+                ::memcpy(dataptr, fpblock, wr_size);
+                if ( i == 0 ) {
+                    vdif_header*  vdifh = (vdif_header*)dataptr;
+                    vdifh->user_data1 = STREAM_RESTART;
+                }
+            }
         if( outq->push(b.sub(0, std::min(blocksize, (unsigned int)b.iov_len)))==false )
             break;
 
