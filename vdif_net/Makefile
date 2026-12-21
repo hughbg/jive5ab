@@ -1,7 +1,7 @@
 # Keep checking what code files are actually needed as things change.
 
 OBJ = mk5command/net2mem.o runtime.o threadfns.o threadfns/udpsreader.o interchain.o interchainfns.o block.o chain.o getsok.o mutex_locker.o threadutil.o dosyscall.o  blockpool.o evlbidebug.o timezooi.o vdif_queue_reader.o
-HEAD = block.h circular_buffer.h  ezexcept.h  interchain.h     nothrow.h threadutil.h blockpool.h  countedpointer.h   fptrhelper.h     mutex_locker.h   pthreadcall.h  thunk.h bqueue.h     dosyscall.h   getsok.h    netparms.h  runtime.h timezooi.h chain.h evlbidebug.h  interchainfns.h  netreaderexception.h  threadfns.h    vdif_queue_reader.h
+HEAD = block.h circular_buffer.h  ezexcept.h  interchain.h     nothrow.h threadutil.h blockpool.h  countedpointer.h   fptrhelper.h     mutex_locker.h   pthreadcall.h  thunk.h bqueue.h     dosyscall.h   getsok.h    netparms.h  runtime.h timezooi.h chain.h evlbidebug.h  interchainfns.h  netreaderexception.h  threadfns.h    vdif_queue_reader.h threadfns/udpsreader.h
 
 DEBUG = -g
 

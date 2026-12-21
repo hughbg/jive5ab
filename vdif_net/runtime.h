@@ -52,7 +52,6 @@ public:
     int    fd;         
     pthread_t*      threadid;         // pthreads not VDIF threads
     threadset_type  threads;
-    unsigned int    tag;
     bool finished;
     blockpool_type *pool;
     uint64_t max_bytes_to_cache;
