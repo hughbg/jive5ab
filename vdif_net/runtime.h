@@ -3,12 +3,12 @@
 #include <pthread.h>
 #include <netparms.h>
 #include <set>
+#include <optional>
 #include <chain.h>
 #include <block.h>
 #include <blockpool.h>
 #include <bqueue.h>
-
-#include <cassert>
+#include <ezexcept.h>
 
 // VDIF header user data codes
 #define DROPPED_FRAME 56
@@ -60,73 +60,35 @@ public:
 
 
     // The policy is that the stuff relating to VDIF configuration MUST be set explicitly.
-    
-    // setters
-
-    void set_framesize(const unsigned fs) {
-        assert(fs>0 && fs%8==0);
-        framesize_ = fs;
-        framesize_is_set = true;
-    }
-
-    void set_blocksize(const unsigned bs) {
-        assert(bs>0 && bs%framesize_==0);
-        blocksize_ = bs;
-        blocksize_is_set = true;
-    }
-
-    void set_nchannel(const unsigned nc) {
-        assert(nc>0 && (nc & (nc - 1)) == 0);
-        nchannel_ = nc;
-        nchannel_is_set = true;
-    }
-
-    void set_bits_per_sample(const unsigned bps) {
-        assert(bps>0 && bps<=32);
-        bits_per_sample_ = bps;
-        bits_per_sample_is_set = true;
-    }
-
-    // getters
-    unsigned const get_framesize() {
-        assert(framesize_is_set);
-        return framesize_;
-    }
 
 
-    unsigned const get_blocksize() {
-        assert(blocksize_is_set);
-        return blocksize_;
-    }
+    // setters and checkers
+    void set_framesize(const unsigned fs);
+    void set_blocksize(const unsigned bs);
+    void set_nchannel(const unsigned nc);
+    void set_bits_per_sample(const unsigned bps);
 
-    unsigned const get_nchannel() {
-        assert(nchannel_is_set);
-        return nchannel_;
-    }
 
-    unsigned const get_bits_per_sample() {
-        assert(bits_per_sample_is_set);
-        return bits_per_sample_;
-    }
+    // getters. These will fail if they are not set.
+    unsigned const get_framesize();
+    unsigned const get_blocksize();
+    unsigned const get_nchannel();
+    unsigned const get_bits_per_sample();
 
 
     runtime();
 
-
 private:
+    // These are NOT optional
 
     // were in runtime sizes
-    unsigned framesize_;     // VDIF frame size (not including a sequence number)
+    std::optional<unsigned> framesize;     // VDIF frame size (not including a sequence number)
     // blocksize is assumed to be 16 in various places in the code. FIX
-    unsigned blocksize_;     // multiple of read_size eg. 16 x read_size
+    std::optional<unsigned> blocksize;     // multiple of read_size eg. 16 x read_size
 
-    unsigned nchannel_;          // must be power of 2
-    unsigned bits_per_sample_;
+    std::optional<unsigned> nchannel;          // must be power of 2
+    std::optional<unsigned> bits_per_sample;
 
-
-    // Stuff relating to VDIF format must be explicitly set
-
-    bool framesize_is_set, blocksize_is_set, nchannel_is_set, bits_per_sample_is_set;
 
 };
 
